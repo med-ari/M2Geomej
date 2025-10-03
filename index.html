@@ -1,0 +1,1116 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ejercitación de Geometría</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&display=swap" rel="stylesheet">
+
+    <script>
+      MathJax = {
+        tex: {
+          inlineMath: [['$', '$'], ['\\(', '\\)']],
+          displayMath: [['$$', '$$'], ['\\[', '\\]']],
+          processEscapes: true
+        },
+        svg: {
+          fontCache: 'global'
+        },
+        chtml: {
+          displayAlign: 'left'
+        }
+      };
+    </script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-mml-chtml.min.js"></script>
+    
+    <style>
+        :root {
+            --primary-color: #4f46e5; --primary-dark: #4338ca; --primary-light: #eef2ff;
+            --secondary-color: #64748b; --success-color: #10b981; --success-light: #ecfdf5;
+            --danger-color: #ef4444; --danger-light: #fef2f2; --warning-color: #f59e0b;
+            --light-bg: #f1f5f9; --border-color: #cbd5e1; --text-color: #1e293b;
+            --white: #ffffff; --progress-color-start: #4f46e5; --progress-color-end: #10b981;
+        }
+        @keyframes moveGradient { 0% { background-position: 0% 50%; } 50% { background-position: 100% 50%; } 100% { background-position: 0% 50%; } }
+        body {
+            font-family: 'Inter', sans-serif; display: flex; justify-content: center;
+            align-items: flex-start; min-height: 100vh;
+            background: linear-gradient(-45deg, #6d28d9, #4f46e5, #d946ef, #10b981);
+            background-size: 400% 400%; animation: moveGradient 20s ease infinite;
+            margin: 0; padding: 2em 1em;
+        }
+        .main-wrapper { width: 100%; max-width: 900px; position: relative; }
+        .card { background: var(--white); padding: 2.5em; border-radius: 16px; box-shadow: 0 15px 50px rgba(0, 0, 0, 0.15); animation: fadeIn 0.5s ease-out; }
+        .hidden { display: none; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes slideDownFade { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+
+        #category-selection-screen h2 { font-size: 2em; color: var(--primary-color); text-align: center; margin-top: 0; margin-bottom: 0.5em; }
+        #category-selection-screen .subtitle { text-align: center; color: var(--secondary-color); margin-bottom: 2em; font-size: 1.1em; max-width: 600px; margin-left: auto; margin-right: auto; line-height: 1.6; }
+        #category-list { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5em; margin-bottom: 2.5em; }
+        .category-item { background-color: var(--white); border: 2px solid var(--border-color); border-radius: 12px; padding: 1.5em; cursor: pointer; transition: all 0.3s ease; position: relative; overflow: hidden; }
+        .category-item:hover:not(.completed) { transform: translateY(-5px); box-shadow: 0 8px 25px rgba(79,70,229,0.1); border-color: var(--primary-color); }
+        .category-item h3 { margin: 0 0 0.5em 0; color: var(--primary-dark); font-size: 1.25em; }
+        .category-item p { margin: 0; color: var(--secondary-color); font-size: 0.95em; line-height: 1.5; }
+        .category-item.completed { border-color: var(--success-color); background-color: var(--success-light); cursor: default; }
+        .category-item.completed:hover { transform: none; box-shadow: none; }
+        .category-item.completed::before { content: '✔'; font-weight: bold; position: absolute; top: 1em; right: 1.2em; color: var(--success-color); font-size: 1.5em; }
+        .category-item .progress-info { margin-top: 1em; font-weight: bold; color: var(--success-color); }
+        #overall-progress-container { margin-top: 2em; text-align: center; border-top: 1px solid var(--border-color); padding-top: 2em;}
+        #overall-progress-container h3 { margin: 0 0 0.5em 0; color: var(--text-color); }
+        #overall-score { font-size: 1.2em; color: var(--secondary-color); }
+        #show-final-results-btn { padding: 12px 30px; font-size: 1em; font-weight: bold; color: var(--white); background-color: var(--success-color); border: none; border-radius: 10px; cursor: pointer; transition: all 0.3s; margin-top: 1em; }
+        #show-final-results-btn:hover { background-color: #059669; }
+
+        /* --- New Summary Card Styles --- */
+        #summary-container h2 { font-size: 1.8em; margin-top: 0; margin-bottom: 0.2em; color: var(--primary-color); }
+        #summary-container .subtitle { color: var(--secondary-color); margin-top: 0; margin-bottom: 2em; }
+        .summary-section { margin-bottom: 2.5em; }
+        .summary-section h3 { font-size: 1.2em; font-weight: 700; color: var(--text-color); margin-bottom: 1em; padding-bottom: 0.5em; border-bottom: 2px solid var(--primary-light); display: flex; align-items: center; gap: 0.75em; }
+        .summary-key-concepts { line-height: 1.7; color: #374151; }
+        .summary-key-concepts p, .summary-key-concepts ul, .summary-key-concepts ol { margin-bottom: 1em; }
+        .summary-key-concepts ul, .summary-key-concepts ol { padding-left: 20px; }
+        .summary-key-concepts strong { color: var(--primary-dark); }
+        .summary-key-concepts mjx-container[display="true"] { background-color: rgba(79, 70, 229, 0.05); padding: 1em; border-radius: 8px; margin: 1em 0; }
+        .summary-tips-list { list-style: none; padding: 0; }
+        .summary-tips-list li { display: flex; align-items: flex-start; gap: 1em; margin-bottom: 1em; background-color: var(--primary-light); padding: 1em; border-radius: 8px; }
+        .summary-tips-list li::before { content: '💡'; font-size: 1.2em; line-height: 1.5; }
+        #summary-continue-btn { padding: 12px 30px; font-size: 1em; font-weight: bold; color: var(--white); background-color: var(--primary-color); border: none; border-radius: 10px; cursor: pointer; transition: all 0.2s; display: block; width: 100%; }
+        #summary-continue-btn:hover { background-color: var(--primary-dark); transform: scale(1.02); }
+
+        /* --- Main Quiz & Final Screen Styles --- */
+        #quiz-header-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5em; }
+        #problem-header { color: var(--text-color); font-weight: 600; font-size: 1.1em; }
+        #score-counter { color: var(--success-color); font-weight: 600; font-size: 1em; background-color: var(--success-light); padding: 5px 10px; border-radius: 8px; }
+        #progress-container { width: 100%; background-color: #e2e8f0; border-radius: 10px; margin-bottom: 1.5em; height: 12px; overflow: hidden; }
+        #progress-bar { width: 0%; height: 100%; background: linear-gradient(90deg, var(--progress-color-start), var(--progress-color-end)); border-radius: 10px; transition: width 0.6s cubic-bezier(0.4, 0.0, 0.2, 1); }
+        #question-container { font-size: 1.15em; line-height: 1.7; margin: 1em 0; color: var(--text-color); text-align: justify; }
+        #question-container table { width: 100%; border-collapse: collapse; margin: 1em 0; }
+        #question-container th, #question-container td { border: 1px solid var(--border-color); padding: 12px; text-align: center; }
+        #question-container th { background-color: var(--light-bg); font-weight: 600; }
+        #graph-container, .option-graph-canvas-container { width: 100%; max-width: 450px; margin: 1.5em auto; border-radius: 8px; overflow: hidden; }
+        #graph-container svg, #graph-container img, .option-graph-canvas-container svg, .option-graph-canvas-container img {max-width: 100%; height: auto; display: block; margin: 0 auto; background: white; padding: 10px; border-radius: 8px; border: 1px solid var(--border-color);}
+        #options-container { margin-top: 1.5em; display: flex; flex-direction: column; gap: 0.75em; }
+        .option-button { display: flex; align-items: center; gap: 1em; width: 100%; padding: 14px 18px; font-size: 1.05em; text-align: left; background-color: var(--white); border: 2px solid var(--border-color); border-radius: 12px; cursor: pointer; transition: all 0.2s ease-in-out; }
+        .option-button:hover:not(.disabled) { border-color: var(--primary-color); transform: translateY(-2px); box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
+        .option-button .label { font-weight: bold; color: var(--primary-color); }
+        .option-button .value { flex-grow: 1; }
+        .option-button.correct { border-color: var(--success-color); background-color: var(--success-light); }
+        .option-button.correct .label { color: var(--success-color); }
+        .option-button.incorrect { border-color: var(--danger-color); background-color: var(--danger-light); }
+        .option-button.incorrect .label { color: var(--danger-color); }
+        .option-button.disabled { cursor: not-allowed; }
+        .options-grid-with-graphs { display: grid; grid-template-columns: 1fr 1fr; gap: 1em; }
+        .option-block-graph { padding: 1em; border: 2px solid var(--border-color); border-radius: 12px; cursor: pointer; transition: all 0.2s ease-in-out; background-color: var(--white); }
+        .option-block-graph:hover:not(.disabled) { border-color: var(--primary-color); transform: translateY(-2px); box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
+        .option-block-graph.correct { border-color: var(--success-color)!important; background-color: var(--success-light); }
+        .option-block-graph.incorrect { border-color: var(--danger-color)!important; background-color: var(--danger-light); }
+        .option-block-graph .label { font-size: 1.2em; font-weight: bold; margin-bottom: 0.5em; color: var(--primary-color); }
+        
+        #hints-container { margin-top: 1.5em; border-top: 1px dashed var(--border-color); padding-top: 1.5em; display: flex; flex-direction: column; gap: 0.5em; }
+        .hint-button { width: 100%; padding: 10px; background-color: var(--primary-light); border: 1px solid var(--primary-color); color: var(--primary-dark); border-radius: 8px; cursor: pointer; transition: background-color 0.2s; font-weight: 500; }
+        .hint-button:hover { background-color: #dbeafe; }
+        .hint-button:disabled { background-color: #e5e7eb; border-color: var(--border-color); color: var(--secondary-color); cursor: not-allowed; }
+        .hint-content { padding: 12px; background-color: #f3f4f6; border-radius: 8px; font-size: 0.95em; color: var(--text-color); animation: fadeIn 0.3s; }
+
+        #feedback-container { margin-top: 1.5em; padding: 1.2em; border-radius: 12px; display: none; animation: slideDownFade 0.4s ease-out; line-height: 1.7; text-align: justify; }
+        #feedback-container.correct { background-color: var(--success-light); border-left: 5px solid var(--success-color); }
+        #feedback-container.incorrect { background-color: var(--danger-light); border-left: 5px solid var(--danger-color); }
+        #feedback-title { display: flex; align-items: center; font-size: 1.2em; font-weight: 700; margin-bottom: 0.5em; }
+        #feedback-title svg { width: 24px; height: 24px; margin-right: 8px; }
+        #feedback-container.correct #feedback-title { color: var(--success-color); }
+        #feedback-container.incorrect #feedback-title { color: var(--danger-color); }
+        #navigation-container { display: flex; justify-content: flex-end; margin-top: 2em; }
+        #next-button, .nav-btn { padding: 12px 30px; font-size: 1em; font-weight: bold; color: var(--white); background-color: var(--primary-color); border: none; border-radius: 10px; cursor: pointer; transition: all 0.3s; }
+        #next-button { visibility: hidden; opacity: 0; }
+        #next-button.visible { visibility: visible; opacity: 1; }
+        #next-button:hover, .nav-btn:hover { background-color: var(--primary-dark); }
+        #final-screen { text-align: center; animation: fadeIn 0.5s ease-out; }
+        #final-screen h2 { font-size: 2.2em; color: var(--primary-color); font-weight: 700; }
+        #final-screen p { font-size: 1.2em; }
+        .highlight { color: var(--primary-color); font-weight: 700; }
+        @media (max-width: 680px) { .options-grid-with-graphs { grid-template-columns: 1fr; } #category-list { grid-template-columns: 1fr; }}
+    </style>
+</head>
+<body>
+    <div class="main-wrapper">
+        <div id="category-selection-screen" class="card">
+            <h2>Ejercitación de Geometría</h2>
+            <p class="subtitle">Selecciona un tema para comenzar. Cada sección se enfoca en una habilidad clave. ¡Completa todas las secciones para demostrar tu maestría!</p>
+            <ul id="category-list"></ul>
+            <div id="overall-progress-container" class="hidden">
+                <h3>Progreso General</h3>
+                <p id="overall-score"></p>
+                <button id="show-final-results-btn" class="nav-btn hidden">Ver Resumen Final</button>
+            </div>
+        </div>
+
+        <div id="quiz-wrapper" class="hidden">
+            <div id="summary-container" class="card hidden">
+                <h2 id="summary-title"></h2>
+                <p class="subtitle">Prepárate para la siguiente sección.</p>
+
+                <div class="summary-section">
+                    <h3>
+                      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-book-open" style="color: var(--primary-dark);"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>
+                      Conceptos Clave y Fórmulas
+                    </h3>
+                    <div id="summary-key-concepts" class="summary-key-concepts"></div>
+                </div>
+                
+                <div class="summary-section">
+                    <h3>
+                      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-zap" style="color: var(--warning-color);"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon></svg>
+                      Consejos para esta Sección
+                    </h3>
+                    <ul id="summary-tips-list" class="summary-tips-list"></ul>
+                </div>
+                
+                <button id="summary-continue-btn">Comenzar Problemas</button>
+            </div>
+
+            <div id="quiz-container" class="hidden card">
+                <div id="progress-container"><div id="progress-bar"></div></div>
+                <div id="quiz-header-bar">
+                    <div id="problem-header"></div>
+                    <div id="score-counter"></div>
+                </div>
+                <div id="question-container"></div>
+                <div id="graph-container"></div>
+                <div id="options-container"></div>
+                <div id="hints-container"></div>
+                <div id="feedback-container"></div>
+                <div id="navigation-container"><button id="next-button">Siguiente →</button></div>
+            </div>
+
+            <div id="final-screen" class="hidden card">
+                <h2 id="final-title"></h2>
+                <p id="final-message"></p>
+                <p id="final-score" style="font-size: 2.5em; font-weight: bold; margin: 0.5em 0;"></p>
+                <p id="final-percentage" style="font-size: 1.5em;"></p>
+                <button id="back-to-menu-btn" class="nav-btn">Volver al Menú</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+    function renderMath() {
+      if (window.MathJax && window.MathJax.typesetPromise) {
+        setTimeout(() => window.MathJax.typesetPromise(), 0);
+      }
+    }
+
+    function renderDiagram(diagram) {
+        if (!diagram) return '';
+        if (diagram.type === 'raster') {
+            return `<img src="${diagram.src}" alt="Diagrama" style="max-width: 100%; height: auto; display: block; margin: 0 auto; background: white; padding: 10px; border-radius: 8px; border: 1px solid #cbd5e1;" />`;
+        }
+        return '';
+    }
+    
+    document.addEventListener('DOMContentLoaded', () => {
+        const icons = {
+            check: `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"></path></svg>`,
+            x: `<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>`
+        };
+        const summaries = {
+  "ai-cat-1759454371554-0": {
+    "title": "Transformaciones Isométricas y Vectores",
+    "key_concepts_html": "<p>Esta sección aborda las <strong>transformaciones isométricas</strong>, que son movimientos en el plano que conservan la distancia y la forma de las figuras. Las principales transformaciones son la traslación, la simetría (reflexión) y la rotación.</p><p>Para la <strong>traslación</strong> de un punto \\(P(x, y)\\) mediante un vector \\(v(a, b)\\), las nuevas coordenadas del punto \\(P'\\) se obtienen sumando las componentes del vector: \\(P'(x+a, y+b)\\).</p><ul><li><strong>Simetría (Reflexión)</strong>:</li><ul><li>Respecto al eje X: \\(P(x, y) \\rightarrow P'(x, -y)\\)</li><li>Respecto al eje Y: \\(P(x, y) \\rightarrow P'(-x, y)\\)</li></ul></ul><ul><li><strong>Rotación (centro en el origen)</strong>:</li><ul><li>90° antihorario: \\(P(x, y) \\rightarrow P'(-y, x)\\)</li><li>90° horario: \\(P(x, y) \\rightarrow P'(y, -x)\\)</li></ul></ul><p>Para <strong>rotaciones con centro distinto del origen</strong> \\(C(a,b)\\), se deben seguir tres pasos: 1) Trasladar el punto al origen restando el centro: \\(P_t = (x-a, y-b)\\). 2) Rotar \\(P_t\\) respecto al origen. 3) Trasladar de vuelta sumando el centro a las coordenadas rotadas: \\(P' = (x'_{t}+a, y'_{t}+b)\\).</p><p>Las <strong>operaciones con vectores</strong> se realizan componente a componente. Por ejemplo, \\(k \\cdot v(x_1, y_1) - w(x_2, y_2) = (kx_1 - x_2, ky_1 - y_2)\\).</p>",
+    "tips": [
+      "Presta atención a los detalles en los enunciados y diagramas.",
+      "Recuerda revisar las fórmulas y conceptos clave relacionados antes de empezar.",
+      "Usa la explicación para entender tus errores y reforzar tu aprendizaje.",
+      "¡Mucha suerte en esta sección!"
+    ]
+  },
+  "ai-cat-1759454371554-1": {
+    "title": "Homotecia y Semejanza",
+    "key_concepts_html": "<p>La <strong>homotecia</strong> es una transformación que dilata o contrae una figura manteniendo su forma. Para un <strong>centro en el origen</strong>, un punto \\(P(x,y)\\) con razón \\(k\\) se transforma en \\(P'(kx, ky)\\).</p><p>La <strong>razón de semejanza</strong> \\(k\\) (también llamada factor de homotecia) se calcula como la relación entre la longitud de un lado de la figura imagen y la longitud del lado homólogo de la figura original: \\(k = \\frac{\\text{Lado imagen}}{\\text{Lado original}}\\).</p><p>Las propiedades de las figuras homotéticas con respecto a la razón \\(k\\) son:</p><ul><li><strong>Razón de perímetros</strong>: \\(\\frac{\\text{Perímetro}'}{\\text{Perímetro}} = |k|\\)</li><li><strong>Razón de áreas</strong>: \\(\\frac{\\text{Área}'}{\\text{Área}} = k^2\\)</li></ul><p>Es importante recordar que si \\(k < 0\\), la homotecia es <strong>inversa</strong>, lo que significa que la figura imagen se encuentra en el lado opuesto del centro de homotecia con respecto a la figura original.</p>",
+    "tips": [
+      "Presta atención a los detalles en los enunciados y diagramas.",
+      "Recuerda revisar las fórmulas y conceptos clave relacionados antes de empezar.",
+      "Usa la explicación para entender tus errores y reforzar tu aprendizaje.",
+      "¡Mucha suerte en esta sección!"
+    ]
+  },
+  "ai-cat-1759454371554-2": {
+    "title": "Trigonometría y Geometría Plana",
+    "key_concepts_html": "<p>Esta sección se centra en la aplicación de la <strong>trigonometría</strong> en triángulos rectángulos y el cálculo de áreas en geometría plana. Es fundamental comprender las relaciones entre los lados y los ángulos de un triángulo.</p><p>Las <strong>razones trigonométricas</strong> fundamentales en un triángulo rectángulo son:</p><ul><li>Seno (\\(\\text{sen } \\alpha\\)): \\(\\frac{\\text{Cateto Opuesto}}{\\text{Hipotenusa}}\\)</li><li>Coseno (\\(\\text{cos } \\alpha\\)): \\(\\frac{\\text{Cateto Adyacente}}{\\text{Hipotenusa}}\\)</li><li>Tangente (\\(\\text{tan } \\alpha\\)): \\(\\frac{\\text{Cateto Opuesto}}{\\text{Cateto Adyacente}}\\)</li></ul><p>El <strong>área de un triángulo</strong> se puede calcular con la fórmula \\(\\frac{\\text{base} \\times \\text{altura}}{2}\\). Para triángulos no rectángulos, o cuando se conocen dos lados y el ángulo entre ellos, se puede usar \\(\\frac{a \\cdot b \\cdot \\text{sen}(C)}{2}\\), donde \\(a\\) y \\(b\\) son las longitudes de dos lados y \\(C\\) es el ángulo incluido entre ellos.</p><p>Los <strong>ángulos de elevación y depresión</strong> siempre se miden con respecto a la línea horizontal. Recuerda que el ángulo de depresión desde un punto \\(X\\) a un punto \\(Y\\) es igual al ángulo de elevación desde \\(Y\\) a \\(X\\) por ser alternos internos.</p>",
+    "tips": [
+      "Presta atención a los detalles en los enunciados y diagramas.",
+      "Recuerda revisar las fórmulas y conceptos clave relacionados antes de empezar.",
+      "Usa la explicación para entender tus errores y reforzar tu aprendizaje.",
+      "¡Mucha suerte en esta sección!"
+    ]
+  },
+  "ai-cat-1759454371554-3": {
+    "title": "Geometría del Espacio y Aplicaciones",
+    "key_concepts_html": "<p>Este grupo se enfoca en la <strong>geometría del espacio</strong>, incluyendo el cálculo de volúmenes y distancias en figuras 3D, y la aplicación de conceptos geométricos y vectoriales en diversos contextos. Es crucial visualizar las figuras en tres dimensiones y aplicar las fórmulas correspondientes.</p><p>Para <strong>cuerpos geométricos en 3D</strong>:</p><ul><li><strong>Cubo</strong> de arista \\(L\\): El volumen es \\(V = L^3\\). La distancia entre dos puntos \\((x_1, y_1, z_1))\\) y \\((x_2, y_2, z_2))\\) en 3D se calcula con la fórmula: \\(\\sqrt{(x_2-x_1)^2 + (y_2-y_1)^2 + (z_2-z_1)^2}\\).</li><li><strong>Cilindro</strong> de radio \\(r\\) y altura \\(h\\): El volumen es \\(V = \\pi r^2 h\\).</li></ul><p>La <strong>magnitud de un vector</strong> \\(\\vec{v}(x,y))\\) se calcula como \\(|\\vec{v}| = \\sqrt{x^2 + y^2}\\).</p><p>El <strong>área de un círculo</strong> de radio \\(r\\) es \\(A = \\pi r^2\\).</p><p>El <strong>área de un hexágono regular</strong> de lado \\(L\\) se puede calcular como \\(A = \\frac{3\\sqrt{3}}{2} L^2\\). Si un hexágono está <strong>circunscrito</strong> a una circunferencia, el radio de la circunferencia es la apotema del hexágono.</p>",
+    "tips": [
+      "Presta atención a los detalles en los enunciados y diagramas.",
+      "Recuerda revisar las fórmulas y conceptos clave relacionados antes de empezar.",
+      "Usa la explicación para entender tus errores y reforzar tu aprendizaje.",
+      "¡Mucha suerte en esta sección!"
+    ]
+  }
+};
+        const allProblemsData = [
+  {
+    "text": "Si \\(x > 0\\) e \\(y > 0\\), se sabe que al punto \\(A(x, y)\\) se le aplica una simetría con respecto al eje \\(y\\) obteniendo el punto \\(B\\), luego a \\(B\\) se le aplica una traslación a través del vector \\(v(6,0)\\), obteniendo \\(C\\), para finalmente a \\(C\\) realizarle una simetría con el eje \\(x\\) obteniendo el punto \\(D\\). Con respecto al punto \\(D\\), ¿cuál de las siguientes aseveraciones es siempre verdadera?",
+    "options": [
+      {
+        "text": "D queda ubicado en el cuarto cuadrante"
+      },
+      {
+        "text": "D queda ubicado en \\((6 - x, -y)\\)"
+      },
+      {
+        "text": "D queda ubicado en \\((x - 6, -y)\\)"
+      },
+      {
+        "text": "D queda ubicado en \\((6 - x, y)\\)"
+      },
+      {
+        "text": "D queda ubicado en \\((x - 6, y)\\)"
+      }
+    ],
+    "correct": 1,
+    "explanation": "El proceso de transformaciones es secuencial: 1) Simetría respecto al eje \\(Y\\) a \\(A(x,y)\\) produce \\(B(-x,y)\\). 2) Traslación con \\(v(6,0)\\) a \\(B(-x,y)\\) produce \\(C(-x+6, y+0) = C(6-x,y)\\). 3) Simetría respecto al eje \\(X\\) a \\(C(6-x,y)\\) produce \\(D(6-x, -y)\\). La opción B coincide con este resultado.",
+    "hints": [
+      "¿Cómo se transforman las coordenadas de un punto al aplicar simetrías axiales o una traslación?",
+      "Aplica las transformaciones en el orden dado: primero simetría eje Y, luego traslación, y finalmente simetría eje X. ¿Qué regla de transformación de coordenadas corresponde a cada una?",
+      "El punto inicial es \\(A(x, y)\\). Después de simetría eje Y, obtienes \\(B(-x,y)\\). A este nuevo punto, ¿cómo le aplicas la traslación con \\(v(6,0)\\)? Y al punto resultante \\(C\\), ¿cómo aplicas la simetría con el eje \\(X\\)?"
+    ],
+    "sourceFileName": "Text Input",
+    "originalQuestionNumber": "9",
+    "internalId": "q-1759454371554-0.09073216188982003",
+    "id": "q-ai-cat-1759454371554-0-0"
+  },
+  {
+    "text": "Dado el punto \\(A(2,5)\\) el cual se rota 90° en sentido horario con respecto al punto \\(P(-2,3)\\) obteniendo el punto \\(A'\\), para luego realizar una simetría con respecto a la recta \\(x = 2\\) obteniendo el punto \\(A''\\). ¿Cuáles son las coordenadas de punto \\(A''\\)?",
+    "options": [
+      {
+        "text": "\\((4,-1)\\)"
+      },
+      {
+        "text": "\\((-1,4)\\)"
+      },
+      {
+        "text": "\\((-4,7)\\)"
+      },
+      {
+        "text": "\\((-4,-1)\\)"
+      }
+    ],
+    "correct": 0,
+    "explanation": "Para rotar \\(A(2,5)\\) alrededor de \\(P(-2,3)\\) 90° horario: 1) Trasladar \\(A\\) para que \\(P\\) sea el origen: \\(A_t = (2 - (-2), 5 - 3) = (4,2)\\). 2) Rotar \\(A_t\\) 90° horario \\((x,y) \\rightarrow (y,-x)\\): \\(A'_t = (2,-4)\\). 3) Devolver \\(P\\): \\(A' = (2 + (-2), -4 + 3) = (0,-1)\\). Para la simetría de \\(A'(0,-1)\\) respecto a \\(x=2\\): la coordenada \\(y\\) se mantiene (\\(-1\\)), y la nueva \\(x\\) es \\(x'' = 2 \\times 2 - 0 = 4\\). Así, \\(A'' = (4,-1)\\).",
+    "hints": [
+      "¿Cuál es el proceso general para rotar un punto alrededor de un centro que no es el origen?",
+      "Primero traslada el punto \\(A\\) para que el centro \\(P\\) sea el origen. Luego aplica la rotación horaria de 90° \\((x,y) \\rightarrow (y,-x))\\). Finalmente, 'devuelve' el punto sumando las coordenadas del centro \\(P\\). Para la simetría respecto a \\(x=2\\), ¿cómo se refleja un punto \\((x_0, y_0))\\)?",
+      "El punto \\(A\\) es \\((2,5))\\) y el centro de rotación es \\(P(-2,3))\\). El punto trasladado al origen es \\(A_t = (2 - (-2), 5 - 3))\\). Después de la rotación, el punto es \\(A'_t\\). Finalmente, \\(A' = (A'_{t_x} + (-2), A'_{t_y} + 3))\\). Si \\(A'(0,-1))\\) se refleja en \\(x=2\\), ¿cómo calculas la nueva coordenada \\(x''\\)?"
+    ],
+    "sourceFileName": "Text Input",
+    "originalQuestionNumber": "12",
+    "internalId": "q-1759454371554-0.6492149314010652",
+    "id": "q-ai-cat-1759454371554-0-1"
+  },
+  {
+    "text": "Dado los vectores \\(\\vec{v}(x, y)\\) y \\(\\vec{w}(2x, -y)\\), si se sabe que \\(k, x\\) e \\(y\\) son números reales. ¿Cuál es el valor de \\(k\\), para que cumpla \\(k\\vec{v} - \\vec{w} = (6x, 9y)\\)?",
+    "options": [
+      {
+        "text": "\\(k = 4\\)"
+      },
+      {
+        "text": "\\(k = 6\\)"
+      },
+      {
+        "text": "\\(k = 8\\)"
+      },
+      {
+        "text": "Para cualquier valor real de \\(k\\)"
+      },
+      {
+        "text": "No existe en los números reales para \\(k\\)"
+      }
+    ],
+    "correct": 2,
+    "explanation": "Sustituyendo los vectores en la ecuación: \\(k(x, y) - (2x, -y) = (6x, 9y)\\). Realizando las operaciones: \\((kx, ky) - (2x, -y) = (kx - 2x, ky + y) = (6x, 9y)\\). Igualando las componentes: \\(kx - 2x = 6x \\Rightarrow k - 2 = 6 \\Rightarrow k = 8\\) (asumiendo \\(x \\neq 0\\)). Para la componente \\(y\\): \\(ky + y = 9y \\Rightarrow k + 1 = 9 \\Rightarrow k = 8\\) (asumiendo \\(y \\neq 0\\)). Ambos resultados concuerdan, \\(k=8\\).",
+    "hints": [
+      "¿Cómo se realizan las operaciones de multiplicación por un escalar y resta entre vectores?",
+      "Desarrolla la expresión vectorial \\(k\\vec{v} - \\vec{w}\\) componente a componente. Luego, iguala las componentes resultantes con las componentes del vector \\((6x, 9y))\\).",
+      "Tienes \\(k(x,y) - (2x,-y) = (6x, 9y))\\). Esto lleva a las ecuaciones \\(kx - 2x = 6x\\) y \\(ky - (-y) = 9y\\). Factoriza \\(x\\) e \\(y\\) y resuelve para \\(k\\)."
+    ],
+    "sourceFileName": "Text Input",
+    "originalQuestionNumber": "13",
+    "internalId": "q-1759454371554-0.1427679257818517",
+    "id": "q-ai-cat-1759454371554-0-2"
+  },
+  {
+    "text": "Se pueden determinar las coordenadas \\((x, y))\\) de un punto \\(P\\) si se sabe que:<br>(1) \\(P\\) es su propia imagen al reflejar en torno a la recta de ecuación \\(y = 3x - 2\\).<br>(2) \\(P\\) es su propia imagen al rotar en torno al punto \\((1,1))\\) en \\(50^\\circ\\).",
+    "options": [
+      {
+        "text": "(1) por sí sola"
+      },
+      {
+        "text": "(2) por sí sola"
+      },
+      {
+        "text": "Ambas juntas, (1) y (2)"
+      },
+      {
+        "text": "Cada una por sí sola, (1) ó (2)"
+      },
+      {
+        "text": "Se requiere información adicional"
+      }
+    ],
+    "correct": 1,
+    "explanation": "Un punto es su propia imagen bajo una reflexión si y solo si pertenece al eje de reflexión. Por lo tanto, (1) solo indica que \\(P\\) está en la recta \\(y = 3x - 2\\), lo cual no determina un único punto. Un punto es su propia imagen bajo una rotación (con un ángulo distinto de \\(0^\\circ\\) o \\(360^\\circ\\)) si y solo si es el centro de rotación. Por lo tanto, (2) indica que \\(P = (1,1)\\), lo cual determina un único punto. Así, (2) por sí sola es suficiente.",
+    "hints": [
+      "¿Qué significa que un punto sea su propia imagen (punto fijo) bajo una reflexión y bajo una rotación?",
+      "Para la condición (1), si \\(P\\) es su propia imagen en una reflexión, ¿dónde debe estar \\(P\\)? Para la condición (2), si \\(P\\) es su propia imagen en una rotación (con ángulo distinto de \\(0^\\circ\\) o \\(360^\\circ\\)), ¿qué punto específico es \\(P\\)?",
+      "La condición (1) significa que \\(P\\) está sobre la recta \\(y = 3x - 2\\). ¿Cuántos puntos cumplen esto? La condición (2) implica que \\(P\\) es el centro de rotación \\((1,1))\\). ¿Esta condición es suficiente para determinar \\(P\\) de forma única?"
+    ],
+    "sourceFileName": "Text Input",
+    "originalQuestionNumber": "23",
+    "internalId": "q-1759454371554-0.13133068701441497",
+    "id": "q-ai-cat-1759454371554-0-3"
+  },
+  {
+    "text": "Si un cuadrado \\(ABCD\\) tiene sus 4 vértices en el segundo cuadrante, siendo \\(A(-3,1)\\) y \\(B(-3,4)\\), se le aplica una homotecia de razón \\(-2\\) con respecto al origen obteniendo el cuadrado de vértices \\(A'B'C'D'\\), ¿cuál de las siguientes aseveraciones es verdadera con respecto al cuadrado?",
+    "options": [
+      {
+        "text": "El área del cuadrado \\(A'B'C'D'\\) se duplica con respecto al cuadrado \\(ABCD\\)"
+      },
+      {
+        "text": "Las coordenadas de \\(C'(-6,1)\\)"
+      },
+      {
+        "text": "Las coordenadas de \\(D'(-12,-8)\\)"
+      },
+      {
+        "text": "El perímetro de \\(A'B'C'D'\\) es de 24 unidades"
+      }
+    ],
+    "correct": 3,
+    "explanation": "El lado del cuadrado \\(ABCD\\) es la distancia entre \\(A(-3,1)\\) y \\(B(-3,4)\\), que es \\(|4-1| = 3\\) unidades. Su perímetro es \\(4 \\times 3 = 12\\) y su área es \\(3^2 = 9\\). La razón de homotecia es \\(k = -2\\). El perímetro de la figura imagen se multiplica por \\(|k|\\), así que \\(12 \\times |-2| = 12 \\times 2 = 24\\) unidades. El área de la figura imagen se multiplica por \\(k^2\\), así que \\(9 \\times (-2)^2 = 9 \\times 4 = 36\\) unidades cuadradas. La opción D es la única correcta.",
+    "hints": [
+      "¿Cómo afecta una homotecia de razón \\(k\\) al perímetro y al área de una figura?",
+      "Primero calcula el lado del cuadrado \\(ABCD\\) a partir de los puntos \\(A\\) y \\(B\\). Luego, usa las propiedades de la homotecia: el perímetro de la imagen es el perímetro original multiplicado por \\(|k|\\), y el área de la imagen es el área original multiplicada por \\(k^2\\).",
+      "El lado del cuadrado \\(ABCD\\) es \\(|4-1| = 3\\). El perímetro es \\(4 \\times 3 = 12\\). El área es \\(3^2 = 9\\). Si \\(k=-2\\), ¿cuánto valen \\(|k|\\) y \\(k^2\\)? ¿Cómo se relacionan con el nuevo perímetro y área?"
+    ],
+    "sourceFileName": "Text Input",
+    "originalQuestionNumber": "1",
+    "internalId": "q-1759454371554-0.3153513602850242",
+    "id": "q-ai-cat-1759454371554-1-0"
+  },
+  {
+    "text": "Si al triángulo \\(ABC\\) se le aplica una homotecia de razón \\(k\\) con respecto al origen, obteniendo el triángulo \\(A'B'C'\\), si se sabe que el perímetro del nuevo triángulo aumentó un 200% con respecto al triángulo \\(ABC\\), ¿cuál de las siguientes aseveraciones es siempre verdadera?",
+    "options": [
+      {
+        "text": "\\(k = 3\\)"
+      },
+      {
+        "text": "El perímetro de \\(A'B'C'\\) es 2 veces el perímetro de \\(ABC\\)"
+      },
+      {
+        "text": "El área de \\(A'B'C'\\) es 9 veces el área de \\(ABC\\)"
+      },
+      {
+        "text": "Si \\(A(x, y)\\) entonces \\(A'(2x, 2y)\\)"
+      }
+    ],
+    "correct": 2,
+    "explanation": "Un aumento del 200% significa que el perímetro final es el perímetro original más dos veces el perímetro original, es decir, tres veces el perímetro original (\\(P' = P + 2P = 3P\\)). Por lo tanto, la razón de perímetros \\(\\frac{P'}{P} = 3\\). Sabemos que \\(\\frac{P'}{P} = |k|\\), entonces \\(|k| = 3\\). Esto implica que \\(k\\) puede ser \\(3\\) o \\(-3\\). La razón de áreas es \\(k^2\\). Si \\(|k| = 3\\), entonces \\(k^2 = 3^2 = 9\\). Así, el área de \\(A'B'C'\\) es 9 veces el área de \\(ABC\\). La opción C es la única siempre verdadera, ya que \\(k\\) podría ser negativo.",
+    "hints": [
+      "¿Qué significa un 'aumento del 200%' en términos de un factor multiplicativo? ¿Cómo se relaciona este factor con la razón de homotecia para perímetros y áreas?",
+      "Si el perímetro del nuevo triángulo aumentó un 200%, significa que el nuevo perímetro es el 300% del original. Por lo tanto, \\(\\frac{\\text{Perímetro}'}{\\text{Perímetro}} = 3\\). Esto te dará el valor de \\(|k|\\). Con \\(|k|\\), puedes encontrar \\(k^2\\) y la razón de áreas.",
+      "Si \\(\\frac{\\text{Perímetro}'}{\\text{Perímetro}} = |k|\\), y sabemos que el perímetro se triplicó, entonces \\(|k|=3\\). ¿Qué valor toma \\(k^2\\)? ¿Cómo se relaciona esto con el área de \\(A'B'C'\\) en comparación con el área de \\(ABC\\)?"
+    ],
+    "sourceFileName": "Text Input",
+    "originalQuestionNumber": "3",
+    "internalId": "q-1759454371554-0.9017573001319014",
+    "id": "q-ai-cat-1759454371554-1-1"
+  },
+  {
+    "text": "En la figura al triángulo \\(BMD\\) se le aplica una homotecia con razón \\(k = -0,5\\) con centro en el punto \\(M\\), conociendo que \\(BM = 5\\) cm, \\(BD = 6\\) cm y \\(MD = 7\\) cm. ¿Cuál de las siguientes aseveraciones es falsa?",
+    "options": [
+      {
+        "text": "\\(\\triangle BMD \\sim \\triangle AMC\\)"
+      },
+      {
+        "text": "El perímetro de \\(\\triangle AMC\\) es de 9 cm"
+      },
+      {
+        "text": "Área del \\(\\triangle BMD\\) es la cuarta parte del área del \\(\\triangle AMC\\)"
+      },
+      {
+        "text": "\\(AC = 3\\) cm"
+      }
+    ],
+    "correct": 2,
+    "explanation": "1. Una homotecia siempre produce figuras semejantes, por lo que \\(\\triangle BMD \\sim \\triangle AMC\\) (A es verdadera). 2. El perímetro de \\(\\triangle BMD\\) es \\(5+6+7=18\\) cm. El perímetro de la imagen \\(\\triangle AMC\\) es \\(|k| \\times \\text{Perímetro}(BMD) = |-0,5| \\times 18 = 0,5 \\times 18 = 9\\) cm (B es verdadera). 3. El lado \\(AC\\) es homólogo a \\(BD\\). Su longitud es \\(|k| \\times BD = 0,5 \\times 6 = 3\\) cm (D es verdadera). 4. La razón de áreas es \\(\\frac{\\text{Área}(\\triangle AMC)}{\\text{Área}(\\triangle BMD)} = k^2 = (-0,5)^2 = 0,25 = \\frac{1}{4}\\). Esto significa que el área de \\(\\triangle AMC\\) es la cuarta parte del área de \\(\\triangle BMD\\). La aseveración C dice lo contrario, por lo tanto es falsa.",
+    "hints": [
+      "¿Qué propiedades geométricas (semejanza, longitudes, perímetros, áreas) se conservan o cambian por un factor específico en una homotecia?",
+      "Calcula el perímetro del triángulo original. Luego, aplica las reglas de la homotecia para determinar las longitudes de los lados, el perímetro y el área del triángulo imagen, usando la razón \\(k=-0,5\\). Recuerda que para longitudes y perímetros se usa \\(|k|\\), y para áreas se usa \\(k^2\\).",
+      "El perímetro de \\(\\triangle BMD\\) es \\(5+6+7=18\\) cm. La razón es \\(k=-0,5\\). El perímetro de \\(\\triangle AMC\\) será \\(|k|\\) veces el original. La longitud de \\(AC\\) (homólogo a \\(BD\\)) será \\(|k|\\) veces la longitud de \\(BD\\). La razón de áreas \\(\\frac{\\text{Área}(\\triangle AMC)}{\\text{Área}(\\triangle BMD)}\\) es \\(k^2\\)."
+    ],
+    "sourceFileName": "Text Input",
+    "originalQuestionNumber": "4",
+    "internalId": "q-1759454371554-0.6473670058932588",
+    "diagram": {
+      "type": "raster",
+      "src": "images/1759456168678-4kop2r35io-Screenshot_20251002_224635.png",
+      "filename": "Screenshot_20251002_224635.png"
+    },
+    "id": "q-ai-cat-1759454371554-1-2"
+  },
+  {
+    "text": "Jean Paul ha construido correctamente la homotecia aplicada al \\(\\triangle ABC\\) con centro \\(O\\), obteniendo el \\(\\triangle PQR\\), si recuerda la medida de los siguientes lados: \\(AC = b\\) cm, \\(AB = c\\) cm, \\(PR = q\\) cm y \\(PQ = r\\) cm, lamentablemente no recuerda qué factor de homotecia utilizó, por lo que 4 amigos le indican cuál es el valor de dicho factor:<ul><li>Leónidas le dice que el factor es \\(q/b\\)</li><li>Aquiles le dice que el factor es \\(r/c\\)</li><li>Héctor le dice que el factor es \\(-q/b\\)</li><li>Paris le dice que el factor es \\(-c/r\\)</li></ul>¿Quién de los 4 amigos le indicó correctamente el factor de homotecia aplicado por Jean Paul?",
+    "options": [
+      {
+        "text": "Leónidas"
+      },
+      {
+        "text": "Paris"
+      },
+      {
+        "text": "Aquiles"
+      },
+      {
+        "text": "Héctor"
+      }
+    ],
+    "correct": 3,
+    "explanation": "El factor de homotecia \\(k\\) se define como la razón entre la longitud de un lado de la imagen y la longitud del lado homólogo de la figura original. Así, \\(|k| = \\frac{PR}{AC} = \\frac{q}{b}\\) o \\(|k| = \\frac{PQ}{AB} = \\frac{r}{c}\\). Observando la figura, el triángulo imagen \\(\\triangle PQR\\) se encuentra en el lado opuesto del centro de homotecia \\(O\\) con respecto al triángulo original \\(\\triangle ABC\\). Esto indica que la homotecia es inversa, y por lo tanto, el factor \\(k\\) debe ser negativo. Así, \\(k = -\\frac{q}{b}\\) o \\(k = -\\frac{r}{c}\\). Héctor es quien propone la respuesta correcta \\(-q/b\\).",
+    "hints": [
+      "¿Cómo se define el factor de homotecia \\(k\\)? ¿Qué indica su signo (positivo o negativo)?",
+      "Identifica un par de lados homólogos (por ejemplo, \\(AC\\) y \\(PR\\)). La magnitud de \\(k\\) es la razón entre la longitud del lado imagen y la longitud del lado original. Luego, observa la figura para determinar si la homotecia es directa o inversa con respecto al centro \\(O\\); esto te indicará el signo de \\(k\\).",
+      "Lados homólogos son \\(AC\\) y \\(PR\\), por lo que \\(|k| = \\frac{PR}{AC} = \\frac{q}{b}\\). Observa que el \\(\\triangle PQR\\) está en el lado opuesto del centro \\(O\\) con respecto al \\(\\triangle ABC\\). ¿Qué significa esto para el signo de \\(k\\)?"
+    ],
+    "sourceFileName": "Text Input",
+    "originalQuestionNumber": "20",
+    "internalId": "q-1759454371554-0.24525587285686679",
+    "diagram": {
+      "type": "raster",
+      "src": "images/1759456168678-96t7gfcbvw8-Screenshot_20251002_224717.png",
+      "filename": "Screenshot_20251002_224717.png"
+    },
+    "id": "q-ai-cat-1759454371554-1-3"
+  },
+  {
+    "text": "Un avión que en un punto determinado \\(X\\) se encuentra a \\(4000\\) metros de un terreno plano, comienza a descender con un ángulo de depresión de \\(33^\\circ\\). ¿Qué distancia recorre desde el punto \\(X\\) hasta tocar el suelo en el terreno plano?",
+    "options": [
+      {
+        "text": "\\(4000 / \\text{cos } 67^\\circ\\) metros"
+      },
+      {
+        "text": "\\(4000 / \\text{cos } 33^\\circ\\) metros"
+      },
+      {
+        "text": "\\(4000 / \\text{cos } 57^\\circ\\) metros"
+      },
+      {
+        "text": "\\(4000 \\text{ cos } 57^\\circ\\) metros"
+      },
+      {
+        "text": "\\(4000 \\text{ cos } 33^\\circ\\) metros"
+      }
+    ],
+    "correct": 2,
+    "explanation": "Se forma un triángulo rectángulo donde la altura es \\(4000\\) m y la distancia recorrida es la hipotenusa \\(d\\). El ángulo de depresión de \\(33^\\circ\\) es igual al ángulo de elevación desde el punto de aterrizaje. Usando el ángulo complementario, \\(90^\\circ - 33^\\circ = 57^\\circ\\), el cateto adyacente a \\(57^\\circ\\) es la altura \\(4000\\) m y la hipotenusa es \\(d\\). Aplicando coseno: \\(\\text{cos}(57^\\circ) = \\frac{4000}{d}\\). Despejando \\(d = \\frac{4000}{\\text{cos } 57^\\circ}\\) metros.",
+    "hints": [
+      "¿Cómo se relaciona el ángulo de depresión con los ángulos internos de un triángulo rectángulo formado por la situación?",
+      "Dibuja un triángulo rectángulo. Identifica la altura (\\(4000\\) m) y la distancia recorrida (hipotenusa). Usa el ángulo de depresión (o su alterno interno, el ángulo de elevación) para relacionar estos lados con una función trigonométrica. Si la opción directa no está, considera usar el ángulo complementario.",
+      "El ángulo de elevación desde el punto de aterrizaje es \\(33^\\circ\\). La altura de \\(4000\\) m es el cateto opuesto. Si usas seno, \\(\\text{sen}(33^\\circ) = \\frac{4000}{d}\\). Si usas el ángulo complementario \\((90^\\circ - 33^\\circ) = 57^\\circ\\), la altura de \\(4000\\) m es el cateto adyacente. ¿Qué función trigonométrica relaciona cateto adyacente e hipotenusa?"
+    ],
+    "sourceFileName": "Text Input",
+    "originalQuestionNumber": "6",
+    "internalId": "q-1759454371554-0.5461305533669579",
+    "id": "q-ai-cat-1759454371554-2-0"
+  },
+  {
+    "text": "Si \\(\\text{tan } \\alpha = x/y\\), siendo \\(0 < \\alpha < 90\\). ¿Cuál de las siguientes expresiones corresponde a \\(\\text{sen } \\alpha\\)?",
+    "options": [
+      {
+        "text": "\\(xy\\)"
+      },
+      {
+        "text": "\\(x / (x^2+y^2)\\)"
+      },
+      {
+        "text": "\\(y / (x^2+y^2)\\)"
+      },
+      {
+        "text": "\\(x / \\sqrt{x^2+y^2}\\)"
+      },
+      {
+        "text": "\\(y / \\sqrt{x^2+y^2}\\)"
+      }
+    ],
+    "correct": 3,
+    "explanation": "Dado que \\(\\text{tan } \\alpha = \\frac{\\text{Cateto Opuesto}}{\\text{Cateto Adyacente}} = \\frac{x}{y}\\), podemos considerar el cateto opuesto como \\(x\\) y el cateto adyacente como \\(y\\). Usando el Teorema de Pitágoras, la hipotenusa \\(h = \\sqrt{x^2 + y^2}\\). La definición de \\(\\text{sen } \\alpha = \\frac{\\text{Cateto Opuesto}}{\\text{Hipotenusa}}\\). Sustituyendo, \\(\\text{sen } \\alpha = \\frac{x}{\\sqrt{x^2+y^2}}\\).",
+    "hints": [
+      "¿Cómo se relacionan las razones trigonométricas entre sí en un triángulo rectángulo?",
+      "Dibuja un triángulo rectángulo y etiqueta el cateto opuesto como \\(x\\) y el cateto adyacente como \\(y\\) (basado en \\(\\text{tan } \\alpha = x/y\\)). Usa el Teorema de Pitágoras para encontrar la hipotenusa en términos de \\(x\\) e \\(y\\). Luego, aplica la definición de \\(\\text{sen } \\alpha\\).",
+      "Si el cateto opuesto es \\(x\\) y el cateto adyacente es \\(y\\), la hipotenusa es \\(h = \\sqrt{x^2 + y^2}\\). La definición de \\(\\text{sen } \\alpha\\) es \\(\\frac{\\text{Cateto Opuesto}}{\\text{Hipotenusa}}\\). ¿Qué expresión obtienes al sustituir?"
+    ],
+    "sourceFileName": "Text Input",
+    "originalQuestionNumber": "7",
+    "internalId": "q-1759454371554-0.6787095456695511",
+    "id": "q-ai-cat-1759454371554-2-1"
+  },
+  {
+    "text": "Se tiene un triángulo isósceles, cuyos lados congruentes miden \\(6\\) cm y ángulo basal igual a \\(50^\\circ\\). ¿Cuál es el área del triángulo?",
+    "options": [
+      {
+        "text": "\\((36 \\text{ sen } 50^\\circ \\cdot \\text{ cos } 50^\\circ)\\) \\(\\text{cm}^2\\)"
+      },
+      {
+        "text": "\\((18 \\text{ sen } 50^\\circ \\cdot \\text{ cos } 50^\\circ)\\) \\(\\text{cm}^2\\)"
+      },
+      {
+        "text": "\\((36 \\text{ sen}^2 50^\\circ)\\) \\(\\text{cm}^2\\)"
+      },
+      {
+        "text": "\\((18 \\text{ sen}^2 50^\\circ)\\) \\(\\text{cm}^2\\)"
+      },
+      {
+        "text": "\\((36 \\text{ cos}^2 50^\\circ)\\) \\(\\text{cm}^2\\)"
+      }
+    ],
+    "correct": 0,
+    "explanation": "Al trazar la altura \\(h\\) desde el vértice principal, el triángulo isósceles se divide en dos triángulos rectángulos congruentes. En uno de ellos, la hipotenusa es \\(6\\) cm y el ángulo agudo es \\(50^\\circ\\). La altura \\(h = 6 \\text{ sen } 50^\\circ\\). La mitad de la base es \\(b/2 = 6 \\text{ cos } 50^\\circ\\), por lo que la base completa es \\(b = 12 \\text{ cos } 50^\\circ\\). El área del triángulo es \\(\\frac{\\text{base} \\times \\text{altura}}{2} = \\frac{(12 \\text{ cos } 50^\\circ) \\times (6 \\text{ sen } 50^\\circ)}{2} = \\frac{72 \\text{ sen } 50^\\circ \\text{ cos } 50^\\circ}{2} = 36 \\text{ sen } 50^\\circ \\text{ cos } 50^\\circ\\) \\(\\text{cm}^2\\).",
+    "hints": [
+      "¿Cuál es la estrategia para calcular el área de un triángulo isósceles cuando se conocen los lados congruentes y un ángulo basal?",
+      "Dibuja el triángulo isósceles y traza la altura desde el vértice opuesto a la base. Esto divide el triángulo isósceles en dos triángulos rectángulos congruentes. Usa trigonometría en uno de ellos para expresar la altura y la base en términos del lado conocido (\\(6\\) cm) y el ángulo basal (\\(50^\\circ\\)).",
+      "En el triángulo rectángulo formado, la hipotenusa es \\(6\\) cm y el ángulo agudo es \\(50^\\circ\\). La altura \\(h\\) es el cateto opuesto a \\(50^\\circ\\), y la mitad de la base \\((b/2))\\) es el cateto adyacente. Usa \\(\\text{sen}(50^\\circ))\\) para encontrar \\(h\\) y \\(\\text{cos}(50^\\circ))\\) para encontrar \\(b/2\\). Luego, aplica \\(\\text{Área} = \\frac{\\text{base} \\times \\text{altura}}{2}\\)."
+    ],
+    "sourceFileName": "Text Input",
+    "originalQuestionNumber": "10",
+    "internalId": "q-1759454371554-0.00942869705170779",
+    "id": "q-ai-cat-1759454371554-2-2"
+  },
+  {
+    "text": "Los catetos de un triángulo rectángulo miden \\(a\\) cm y \\(b\\) cm, sabiendo que \\(a > b\\), ¿cuál es el valor del coseno del ángulo de menor medida?",
+    "options": [
+      {
+        "text": "\\(a/b\\)"
+      },
+      {
+        "text": "\\(b/a\\)"
+      },
+      {
+        "text": "\\(b / \\sqrt{a^2+b^2}\\)"
+      },
+      {
+        "text": "\\(a / \\sqrt{a^2+b^2}\\)"
+      }
+    ],
+    "correct": 3,
+    "explanation": "En un triángulo, el ángulo de menor medida se opone al lado de menor longitud. Dado que \\(a > b\\), el cateto de menor medida es \\(b\\). El ángulo de menor medida es el que se opone al cateto \\(b\\). Para este ángulo, el cateto adyacente es \\(a\\) y la hipotenusa, por el Teorema de Pitágoras, es \\(h = \\sqrt{a^2 + b^2}\\). El coseno de este ángulo es \\(\\frac{\\text{Cateto Adyacente}}{\\text{Hipotenusa}} = \\frac{a}{\\sqrt{a^2+b^2}}\\).",
+    "hints": [
+      "¿Cómo se relaciona la longitud de los lados de un triángulo con la medida de los ángulos opuestos?",
+      "Identifica cuál de los ángulos agudos es el de menor medida. Recuerda que al lado de menor longitud se opone el ángulo de menor medida. Una vez identificado el ángulo, aplica la definición de coseno: \\(\\frac{\\text{Cateto Adyacente}}{\\text{Hipotenusa}}\\) .",
+      "Si \\(a > b\\), el cateto de menor medida es \\(b\\). Por lo tanto, el ángulo de menor medida es el que se opone a \\(b\\). Para este ángulo, el cateto adyacente es \\(a\\). ¿Cuál es la hipotenusa en términos de \\(a\\) y \\(b\\)? ¿Y cuál es entonces la expresión para el coseno?"
+    ],
+    "sourceFileName": "Text Input",
+    "originalQuestionNumber": "15",
+    "internalId": "q-1759454371554-0.013448826140650572",
+    "id": "q-ai-cat-1759454371554-2-3"
+  },
+  {
+    "text": "En el cubo de la figura adjunta, \\(P\\) y \\(Q\\) son puntos medios de dos aristas del cubo. Si el volumen del cubo es \\((125a^3))\\) \\(\\text{cm}^3\\), ¿cuál es la medida del segmento \\(PQ\\)?",
+    "options": [
+      {
+        "text": "\\(5a\\) cm"
+      },
+      {
+        "text": "\\(5a\\sqrt{2}\\) cm"
+      },
+      {
+        "text": "\\(5a\\sqrt{3}\\) cm"
+      },
+      {
+        "text": "\\(5a\\sqrt{6}\\) cm"
+      }
+    ],
+    "correct": 1,
+    "explanation": "El volumen del cubo es \\(L^3 = 125a^3\\), entonces la arista es \\(L = 5a\\) cm. Ubicando un vértice en el origen, si \\(P\\) es punto medio de la arista del eje \\(Z\\) \\((0,0,L/2))\\) y \\(Q\\) es punto medio de la arista opuesta y no adyacente \\((L,L,L/2))\\), la distancia \\(PQ\\) es \\(\\sqrt{(L-0)^2 + (L-0)^2 + (L/2-L/2)^2} = \\sqrt{L^2 + L^2 + 0} = \\sqrt{2L^2} = L\\sqrt{2}\\). Sustituyendo \\(L = 5a\\), la medida del segmento \\(PQ\\) es \\(5a\\sqrt{2}\\) cm.",
+    "hints": [
+      "¿Cómo se relaciona el volumen de un cubo con la longitud de su arista? ¿Cómo se calcula la distancia entre dos puntos en el espacio 3D?",
+      "Primero, encuentra la longitud de la arista del cubo a partir de su volumen. Luego, ubica los puntos \\(P\\) y \\(Q\\) en un sistema de coordenadas tridimensional. Por ejemplo, puedes poner un vértice en el origen \\((0,0,0))\\) y las aristas a lo largo de los ejes. Finalmente, aplica la fórmula de distancia en 3D.",
+      "Si el volumen es \\(125a^3\\), la arista \\(L\\) es \\(5a\\). Si \\(P\\) es punto medio de una arista, sus coordenadas serán como \\((0,0,L/2))\\). Si \\(Q\\) es punto medio de una arista en una cara opuesta y no adyacente, sus coordenadas podrían ser \\((L,L,L/2))\\). ¿Cuál es la distancia entre \\((0,0,L/2))\\) y \\((L,L,L/2))\\)?"
+    ],
+    "sourceFileName": "Text Input",
+    "originalQuestionNumber": "11",
+    "internalId": "q-1759454371554-0.34122830719636543",
+    "diagram": {
+      "type": "raster",
+      "src": "images/1759456168678-vdehxy1xp99-Screenshot_20251002_224832.png",
+      "filename": "Screenshot_20251002_224832.png"
+    },
+    "id": "q-ai-cat-1759454371554-3-0"
+  },
+  {
+    "text": "Un vaso cilíndrico tiene una altura de \\(15\\) cm y un diámetro de \\(10\\) cm, ¿con cuántos centímetros cúbicos de agua el vaso se llena a un 60% de capacidad?",
+    "options": [
+      {
+        "text": "\\(900\\pi\\) \\(\\text{cc}^3\\)"
+      },
+      {
+        "text": "\\(300\\pi\\) \\(\\text{cc}^3\\)"
+      },
+      {
+        "text": "\\(225\\pi\\) \\(\\text{cc}^3\\)"
+      },
+      {
+        "text": "\\(135\\pi\\) \\(\\text{cc}^3\\)"
+      }
+    ],
+    "correct": 2,
+    "explanation": "La altura del cilindro es \\(h = 15\\) cm. El diámetro es \\(10\\) cm, por lo tanto, el radio es \\(r = 5\\) cm. El volumen total del cilindro es \\(V = \\pi r^2 h = \\pi (5)^2 (15) = \\pi (25)(15) = 375\\pi\\) \\(\\text{cm}^3\\). Para llenarlo al 60% de su capacidad, se necesita \\(0,60 \\times 375\\pi = 225\\pi\\) \\(\\text{cm}^3\\).",
+    "hints": [
+      "¿Cuál es la fórmula para el volumen de un cilindro? ¿Cómo se calcula un porcentaje de un valor total?",
+      "Primero, calcula el radio del vaso a partir del diámetro. Luego, usa la fórmula de volumen del cilindro para encontrar el volumen total del vaso. Finalmente, calcula el 60% de este volumen total.",
+      "El diámetro es \\(10\\) cm, entonces el radio \\(r\\) es \\(5\\) cm. La altura \\(h\\) es \\(15\\) cm. El volumen total es \\(V = \\pi r^2 h\\). Una vez que tengas \\(V_{total}\\), calcula \\(0,60 \\times V_{total}\\)."
+    ],
+    "sourceFileName": "Text Input",
+    "originalQuestionNumber": "16",
+    "internalId": "q-1759454371554-0.3934173878315431",
+    "id": "q-ai-cat-1759454371554-3-1"
+  },
+  {
+    "text": "Si a una circunferencia de \\(8\\) cm de radio, se le circunscribe un hexágono regular, ¿cuál es el área comprendida entre el hexágono y la circunferencia?",
+    "options": [
+      {
+        "text": "\\((64\\sqrt{3} - 64\\pi)\\) \\(\\text{cm}^2\\)"
+      },
+      {
+        "text": "\\((128\\sqrt{3} - 64\\pi)\\) \\(\\text{cm}^2\\)"
+      },
+      {
+        "text": "\\((384\\sqrt{3} - 64\\pi)\\) \\(\\text{cm}^2\\)"
+      },
+      {
+        "text": "\\((768\\sqrt{3} - 64\\pi)\\) \\(\\text{cm}^2\\)"
+      }
+    ],
+    "correct": 1,
+    "explanation": "El área comprendida es \\(\\text{Área}_{hexágono} - \\text{Área}_{círculo}\\). El área del círculo con radio \\(r=8\\) cm es \\(A_{círculo} = \\pi r^2 = \\pi (8)^2 = 64\\pi\\) \\(\\text{cm}^2\\). Si el hexágono está circunscrito, el radio del círculo es la apotema del hexágono, \\(ap = 8\\) cm. En un hexágono regular, la apotema es la altura de los seis triángulos equiláteros que lo componen. Si el lado del hexágono es \\(L\\), entonces \\(ap = \\frac{L\\sqrt{3}}{2}\\). Así, \\(8 = \\frac{L\\sqrt{3}}{2} \\Rightarrow L = \\frac{16}{\\sqrt{3}}\\). El área del hexágono es \\(A_{hexágono} = \\frac{3\\sqrt{3}}{2} L^2 = \\frac{3\\sqrt{3}}{2} \\left(\\frac{16}{\\sqrt{3}}\\right)^2 = \\frac{3\\sqrt{3}}{2} \\frac{256}{3} = 128\\sqrt{3}\\) \\(\\text{cm}^2\\). El área comprendida es \\((128\\sqrt{3} - 64\\pi)\\) \\(\\text{cm}^2\\).",
+    "hints": [
+      "¿Qué significa que un hexágono esté 'circunscrito' a una circunferencia? ¿Cómo se relacionan el radio del círculo y la apotema del hexágono en este caso? ¿Cuál es la fórmula para el área de un círculo y un hexágono regular?",
+      "El área buscada es la diferencia entre el área del hexágono y el área del círculo. Calcula el área del círculo directamente. Para el hexágono, si está circunscrito, el radio del círculo es la apotema del hexágono. Un hexágono regular se compone de seis triángulos equiláteros; usa la apotema para encontrar el lado del hexágono y luego su área.",
+      "El radio del círculo es \\(r = 8\\) cm. El área del círculo es \\(A_{circulo} = \\pi r^2\\). Si el hexágono está circunscrito, su apotema es \\(ap = 8\\) cm. En un triángulo equilátero que forma parte del hexágono, la apotema es la altura. Si el lado de ese triángulo es \\(L\\), entonces \\(ap = \\frac{L\\sqrt{3}}{2}\\). Usa esto para despejar \\(L\\). Luego, el área del hexágono es \\(\\frac{3\\sqrt{3}}{2}L^2\\) o \\(\\frac{\\text{Perímetro} \\times \\text{apotema}}{2}\\)."
+    ],
+    "sourceFileName": "Text Input",
+    "originalQuestionNumber": "17",
+    "internalId": "q-1759454371554-0.5680730738155539",
+    "id": "q-ai-cat-1759454371554-3-2"
+  },
+  {
+    "text": "Considere el vector \\(\\vec{v} = (x, y)\\) ubicado en el primer cuadrante. Si su magnitud es de \\(p\\) unidades, si la coordenada \\(x\\) es la mitad del valor de la coordenada \\(y\\). ¿Cuáles son las coordenadas de \\(\\vec{v}\\) en función de \\(p\\)?",
+    "options": [
+      {
+        "text": "\\((p\\sqrt{5}/5, p\\sqrt{5}/10))\\)"
+      },
+      {
+        "text": "\\((p\\sqrt{5}/10, p\\sqrt{5}/5))\\)"
+      },
+      {
+        "text": "\\((p\\sqrt{5}/5, 2p\\sqrt{5}/5))\\)"
+      },
+      {
+        "text": "\\((p\\sqrt{5}, 2p\\sqrt{5}))\\)"
+      }
+    ],
+    "correct": 2,
+    "explanation": "Las condiciones dadas son: 1) Magnitud \\(|\\vec{v}| = \\sqrt{x^2 + y^2} = p\\). 2) Relación de coordenadas \\(x = y/2\\). Sustituyendo la segunda en la primera: \\(\\sqrt{(y/2)^2 + y^2} = p \\Rightarrow \\sqrt{y^2/4 + y^2} = p \\Rightarrow \\sqrt{5y^2/4} = p \\Rightarrow \\frac{y\\sqrt{5}}{2} = p\\). Despejando \\(y = \\frac{2p}{\\sqrt{5}} = \\frac{2p\\sqrt{5}}{5}\\). Ahora, \\(x = y/2 = \\frac{1}{2} \\left(\\frac{2p\\sqrt{5}}{5}\\right) = \\frac{p\\sqrt{5}}{5}\\). Las coordenadas del vector son \\(\\left(\\frac{p\\sqrt{5}}{5}, \\frac{2p\\sqrt{5}}{5}\\right))\\).",
+    "hints": [
+      "¿Cómo se define la magnitud de un vector \\(\\vec{v}(x,y))\\)? ¿Cómo se puede resolver un sistema de ecuaciones donde una variable depende de la otra?",
+      "Traduce las dos condiciones del problema en un sistema de ecuaciones: una para la magnitud del vector y otra para la relación entre \\(x\\) e \\(y\\). Luego, sustituye la expresión de una variable en la otra y resuelve para encontrar los valores de \\(x\\) e \\(y\\) en función de \\(p\\).",
+      "Tienes las ecuaciones \\(\\sqrt{x^2 + y^2} = p\\) y \\(x = \\frac{y}{2}\\). Sustituye \\(x\\) en la primera ecuación: \\(\\sqrt{(\\frac{y}{2})^2 + y^2} = p\\). Resuelve para \\(y\\). Una vez que tengas \\(y\\) en función de \\(p\\), usa \\(x = \\frac{y}{2}\\) para encontrar \\(x\\)."
+    ],
+    "sourceFileName": "Text Input",
+    "originalQuestionNumber": "18",
+    "internalId": "q-1759454371554-0.9202912850217546",
+    "id": "q-ai-cat-1759454371554-3-3"
+  }
+];
+        const categories = [
+  {
+    "id": "ai-cat-1759454371554-0",
+    "title": "Transformaciones Isométricas y Vectores",
+    "description": "<p>Esta sección aborda las <strong>transformaciones isométricas</strong>, que son movimientos en el plano que conservan la distancia y la forma de las figuras. Las principales transformaciones son la traslación, la simetría (reflexión) y la rotación.</p><p>Para la <strong>traslación</strong> de un punto \\(P(x, y)\\) mediante un vector \\(v(a, b)\\), las nuevas coordenadas del punto \\(P'\\) se obtienen sumando las componentes del vector: \\(P'(x+a, y+b)\\).</p><ul><li><strong>Simetría (Reflexión)</strong>:</li><ul><li>Respecto al eje X: \\(P(x, y) \\rightarrow P'(x, -y)\\)</li><li>Respecto al eje Y: \\(P(x, y) \\rightarrow P'(-x, y)\\)</li></ul></ul><ul><li><strong>Rotación (centro en el origen)</strong>:</li><ul><li>90° antihorario: \\(P(x, y) \\rightarrow P'(-y, x)\\)</li><li>90° horario: \\(P(x, y) \\rightarrow P'(y, -x)\\)</li></ul></ul><p>Para <strong>rotaciones con centro distinto del origen</strong> \\(C(a,b)\\), se deben seguir tres pasos: 1) Trasladar el punto al origen restando el centro: \\(P_t = (x-a, y-b)\\). 2) Rotar \\(P_t\\) respecto al origen. 3) Trasladar de vuelta sumando el centro a las coordenadas rotadas: \\(P' = (x'_{t}+a, y'_{t}+b)\\).</p><p>Las <strong>operaciones con vectores</strong> se realizan componente a componente. Por ejemplo, \\(k \\cdot v(x_1, y_1) - w(x_2, y_2) = (kx_1 - x_2, ky_1 - y_2)\\).</p>",
+    "summaryKey": "ai-cat-1759454371554-0",
+    "problem_ids": [
+      "q-ai-cat-1759454371554-0-0",
+      "q-ai-cat-1759454371554-0-1",
+      "q-ai-cat-1759454371554-0-2",
+      "q-ai-cat-1759454371554-0-3"
+    ]
+  },
+  {
+    "id": "ai-cat-1759454371554-1",
+    "title": "Homotecia y Semejanza",
+    "description": "<p>La <strong>homotecia</strong> es una transformación que dilata o contrae una figura manteniendo su forma. Para un <strong>centro en el origen</strong>, un punto \\(P(x,y)\\) con razón \\(k\\) se transforma en \\(P'(kx, ky)\\).</p><p>La <strong>razón de semejanza</strong> \\(k\\) (también llamada factor de homotecia) se calcula como la relación entre la longitud de un lado de la figura imagen y la longitud del lado homólogo de la figura original: \\(k = \\frac{\\text{Lado imagen}}{\\text{Lado original}}\\).</p><p>Las propiedades de las figuras homotéticas con respecto a la razón \\(k\\) son:</p><ul><li><strong>Razón de perímetros</strong>: \\(\\frac{\\text{Perímetro}'}{\\text{Perímetro}} = |k|\\)</li><li><strong>Razón de áreas</strong>: \\(\\frac{\\text{Área}'}{\\text{Área}} = k^2\\)</li></ul><p>Es importante recordar que si \\(k < 0\\), la homotecia es <strong>inversa</strong>, lo que significa que la figura imagen se encuentra en el lado opuesto del centro de homotecia con respecto a la figura original.</p>",
+    "summaryKey": "ai-cat-1759454371554-1",
+    "problem_ids": [
+      "q-ai-cat-1759454371554-1-0",
+      "q-ai-cat-1759454371554-1-1",
+      "q-ai-cat-1759454371554-1-2",
+      "q-ai-cat-1759454371554-1-3"
+    ]
+  },
+  {
+    "id": "ai-cat-1759454371554-2",
+    "title": "Trigonometría y Geometría Plana",
+    "description": "<p>Esta sección se centra en la aplicación de la <strong>trigonometría</strong> en triángulos rectángulos y el cálculo de áreas en geometría plana. Es fundamental comprender las relaciones entre los lados y los ángulos de un triángulo.</p><p>Las <strong>razones trigonométricas</strong> fundamentales en un triángulo rectángulo son:</p><ul><li>Seno (\\(\\text{sen } \\alpha\\)): \\(\\frac{\\text{Cateto Opuesto}}{\\text{Hipotenusa}}\\)</li><li>Coseno (\\(\\text{cos } \\alpha\\)): \\(\\frac{\\text{Cateto Adyacente}}{\\text{Hipotenusa}}\\)</li><li>Tangente (\\(\\text{tan } \\alpha\\)): \\(\\frac{\\text{Cateto Opuesto}}{\\text{Cateto Adyacente}}\\)</li></ul><p>El <strong>área de un triángulo</strong> se puede calcular con la fórmula \\(\\frac{\\text{base} \\times \\text{altura}}{2}\\). Para triángulos no rectángulos, o cuando se conocen dos lados y el ángulo entre ellos, se puede usar \\(\\frac{a \\cdot b \\cdot \\text{sen}(C)}{2}\\), donde \\(a\\) y \\(b\\) son las longitudes de dos lados y \\(C\\) es el ángulo incluido entre ellos.</p><p>Los <strong>ángulos de elevación y depresión</strong> siempre se miden con respecto a la línea horizontal. Recuerda que el ángulo de depresión desde un punto \\(X\\) a un punto \\(Y\\) es igual al ángulo de elevación desde \\(Y\\) a \\(X\\) por ser alternos internos.</p>",
+    "summaryKey": "ai-cat-1759454371554-2",
+    "problem_ids": [
+      "q-ai-cat-1759454371554-2-0",
+      "q-ai-cat-1759454371554-2-1",
+      "q-ai-cat-1759454371554-2-2",
+      "q-ai-cat-1759454371554-2-3"
+    ]
+  },
+  {
+    "id": "ai-cat-1759454371554-3",
+    "title": "Geometría del Espacio y Aplicaciones",
+    "description": "<p>Este grupo se enfoca en la <strong>geometría del espacio</strong>, incluyendo el cálculo de volúmenes y distancias en figuras 3D, y la aplicación de conceptos geométricos y vectoriales en diversos contextos. Es crucial visualizar las figuras en tres dimensiones y aplicar las fórmulas correspondientes.</p><p>Para <strong>cuerpos geométricos en 3D</strong>:</p><ul><li><strong>Cubo</strong> de arista \\(L\\): El volumen es \\(V = L^3\\). La distancia entre dos puntos \\((x_1, y_1, z_1))\\) y \\((x_2, y_2, z_2))\\) en 3D se calcula con la fórmula: \\(\\sqrt{(x_2-x_1)^2 + (y_2-y_1)^2 + (z_2-z_1)^2}\\).</li><li><strong>Cilindro</strong> de radio \\(r\\) y altura \\(h\\): El volumen es \\(V = \\pi r^2 h\\).</li></ul><p>La <strong>magnitud de un vector</strong> \\(\\vec{v}(x,y))\\) se calcula como \\(|\\vec{v}| = \\sqrt{x^2 + y^2}\\).</p><p>El <strong>área de un círculo</strong> de radio \\(r\\) es \\(A = \\pi r^2\\).</p><p>El <strong>área de un hexágono regular</strong> de lado \\(L\\) se puede calcular como \\(A = \\frac{3\\sqrt{3}}{2} L^2\\). Si un hexágono está <strong>circunscrito</strong> a una circunferencia, el radio de la circunferencia es la apotema del hexágono.</p>",
+    "summaryKey": "ai-cat-1759454371554-3",
+    "problem_ids": [
+      "q-ai-cat-1759454371554-3-0",
+      "q-ai-cat-1759454371554-3-1",
+      "q-ai-cat-1759454371554-3-2",
+      "q-ai-cat-1759454371554-3-3"
+    ]
+  }
+];
+
+        const problemsById = {};
+        allProblemsData.forEach(p => { problemsById[p.id] = p; });
+        
+        let currentQuizProblems = [];
+        let currentCategory = null;
+        let completedCategories = JSON.parse(localStorage.getItem('completedQuizCategories')) || {};
+        let currentProblemIndex = 0;
+        let score = 0;
+        
+        const categorySelectionScreen = document.getElementById('category-selection-screen');
+        const categoryListEl = document.getElementById('category-list');
+        const overallProgressContainer = document.getElementById('overall-progress-container');
+        const overallScoreEl = document.getElementById('overall-score');
+        const showFinalResultsBtn = document.getElementById('show-final-results-btn');
+        const quizWrapperEl = document.getElementById('quiz-wrapper');
+        const summaryContainerEl = document.getElementById('summary-container');
+        const summaryContinueBtn = document.getElementById('summary-continue-btn');
+        const quizContainerEl = document.getElementById('quiz-container');
+        const headerEl = document.getElementById('problem-header');
+        const questionEl = document.getElementById('question-container');
+        const graphEl = document.getElementById('graph-container');
+        const optionsEl = document.getElementById('options-container');
+        const hintsEl = document.getElementById('hints-container');
+        const feedbackEl = document.getElementById('feedback-container');
+        const nextButton = document.getElementById('next-button');
+        const progressBar = document.getElementById('progress-bar');
+        const scoreCounterEl = document.getElementById('score-counter');
+        const finalScreenEl = document.getElementById('final-screen');
+        const backToMenuBtn = document.getElementById('back-to-menu-btn');
+
+        function renderCategoryScreen() {
+            categoryListEl.innerHTML = '';
+            let totalCompleted = 0;
+            let totalPossibleScore = 0;
+            let totalUserScore = 0;
+
+            categories.forEach(cat => {
+                const li = document.createElement('li');
+                li.className = 'category-item';
+                li.dataset.categoryId = cat.id;
+                
+                const catProgress = completedCategories[cat.id];
+                let progressHTML = '';
+                if(catProgress) {
+                    li.classList.add('completed');
+                    if (catProgress.total > 0) {
+                        progressHTML = `<div class="progress-info">Completado: ${catProgress.score}/${catProgress.total}</div>`;
+                    }
+                    totalCompleted++;
+                    totalUserScore += catProgress.score;
+                    totalPossibleScore += cat.problem_ids.length;
+                }
+
+                li.innerHTML = `<h3>${cat.title}</h3><p>${cat.description.replace(/<[^>]*>?/gm, '').substring(0, 100)}...</p>${progressHTML}`;
+                li.onclick = () => {
+                    if (!li.classList.contains('completed')) {
+                        startCategory(cat.id);
+                    }
+                };
+                categoryListEl.appendChild(li);
+            });
+
+            if (Object.keys(completedCategories).length > 0) {
+                overallProgressContainer.classList.remove('hidden');
+                overallScoreEl.textContent = `Puntaje total: ${totalUserScore} de ${totalPossibleScore} correctas. Secciones completadas: ${totalCompleted} de ${categories.length}.`;
+            } else {
+                 overallProgressContainer.classList.add('hidden');
+            }
+
+            if (totalCompleted === categories.length && categories.length > 0) {
+                showFinalResultsBtn.classList.remove('hidden');
+            } else {
+                showFinalResultsBtn.classList.add('hidden');
+            }
+
+            quizWrapperEl.classList.add('hidden');
+            categorySelectionScreen.classList.remove('hidden');
+        }
+
+        function startCategory(categoryId) {
+            currentCategory = categories.find(c => c.id === categoryId);
+            if (!currentCategory) return;
+            
+            categorySelectionScreen.classList.add('hidden');
+            quizWrapperEl.classList.remove('hidden');
+
+            currentQuizProblems = currentCategory.problem_ids.map(id => problemsById[id]);
+            currentProblemIndex = 0;
+            score = 0;
+            
+            showSummary(currentCategory.id);
+        }
+
+        function showSummary(summaryKey) {
+            const summary = summaries[summaryKey];
+            if (!summary) {
+                 summaryContinueBtn.onclick(); return;
+            }
+            
+            const summaryTitleEl = document.getElementById('summary-title');
+            const keyConceptsEl = document.getElementById('summary-key-concepts');
+            const tipsListEl = document.getElementById('summary-tips-list');
+    
+            summaryTitleEl.textContent = `Preparación para: ${summary.title}`;
+            keyConceptsEl.innerHTML = summary.key_concepts_html;
+            
+            tipsListEl.innerHTML = '';
+            summary.tips.forEach(tip => {
+                const li = document.createElement('li');
+                li.textContent = tip;
+                tipsListEl.appendChild(li);
+            });
+            
+            renderMath();
+            quizContainerEl.classList.add('hidden');
+            finalScreenEl.classList.add('hidden');
+            summaryContainerEl.classList.remove('hidden');
+        }
+
+        summaryContinueBtn.onclick = () => {
+            summaryContainerEl.classList.add('hidden');
+            if (currentQuizProblems && currentQuizProblems.length > 0) {
+                quizContainerEl.classList.remove('hidden');
+                renderProblem(currentProblemIndex);
+            } else {
+                endOfCategory();
+            }
+        };
+        
+        function renderProblem(index) {
+            optionsEl.innerHTML = '';
+            hintsEl.innerHTML = '';
+            feedbackEl.style.display = 'none';
+            nextButton.classList.remove('visible');
+            graphEl.innerHTML = '';
+            optionsEl.className = '';
+
+            const problem = currentQuizProblems[index];
+            if (!problem) {
+                console.error("Could not find problem for index:", index, "in category:", currentCategory.title);
+                questionEl.innerHTML = "Error: No se pudo cargar la pregunta. Verifique que los datos sean correctos.";
+                return;
+            }
+
+            headerEl.textContent = `Pregunta ${index + 1} de ${currentQuizProblems.length}`;
+            questionEl.innerHTML = problem.text;
+            progressBar.style.width = `${((index) / currentQuizProblems.length) * 100}%`;
+            scoreCounterEl.textContent = `✅ Puntos: ${score}`;
+            
+            if (problem.diagram) {
+                graphEl.style.display = 'block';
+                graphEl.innerHTML = renderDiagram(problem.diagram);
+            } else {
+                graphEl.style.display = 'none';
+            }
+            
+            const optionsHaveDiagrams = problem.options.some(opt => opt.diagram);
+
+            if (optionsHaveDiagrams) {
+                 optionsEl.className = 'options-grid-with-graphs';
+                 problem.options.forEach((opt, i) => createOptionBlock(opt, i));
+            } else {
+                 problem.options.forEach((opt, i) => createOptionButton(opt, i));
+            }
+
+            if (problem.hints && problem.hints.length > 0) {
+                problem.hints.forEach((hint, i) => {
+                    const button = document.createElement('button');
+                    button.className = 'hint-button';
+                    button.textContent = `💡 Revelar Pista ${i + 1}`;
+                    button.dataset.hintIndex = i;
+                    if (i > 0) {
+                        button.disabled = true;
+                    }
+                    button.onclick = (e) => {
+                        const clickedButton = e.currentTarget;
+                        const hintContent = document.createElement('div');
+                        hintContent.className = 'hint-content';
+                        hintContent.innerHTML = hint;
+                        clickedButton.replaceWith(hintContent);
+                        
+                        const nextHintButton = hintsEl.querySelector('.hint-button');
+                        if (nextHintButton) {
+                            nextHintButton.disabled = false;
+                        }
+                        renderMath();
+                    };
+                    hintsEl.appendChild(button);
+                });
+            }
+
+            renderMath();
+        }
+        
+        function createOptionButton(option, index) {
+            const button = document.createElement('button');
+            button.className = 'option-button';
+            button.dataset.index = index;
+            button.innerHTML = `<span class="label">${String.fromCharCode(65 + index)})</span> <span class="value">${option.text || ''}</span>`;
+            button.onclick = handleOptionClick;
+            optionsEl.appendChild(button);
+        }
+        
+        function createOptionBlock(option, index) {
+            const optionBlock = document.createElement('div');
+            optionBlock.className = 'option-block-graph';
+            optionBlock.dataset.index = index;
+            optionBlock.onclick = handleOptionClick;
+            let diagramHTML = option.diagram ? `<div class="option-graph-canvas-container">${renderDiagram(option.diagram)}</div>` : '';
+            optionBlock.innerHTML = `<div class="label">${String.fromCharCode(65 + index)}) ${option.text || ''}</div> ${diagramHTML}`;
+            optionsEl.appendChild(optionBlock);
+        }
+
+        function handleOptionClick(event) {
+            const problem = currentQuizProblems[currentProblemIndex];
+            const selectedIndex = parseInt(event.currentTarget.dataset.index, 10);
+            const correctIndex = problem.correct;
+            
+            const correctButton = document.querySelector(`[data-index="${correctIndex}"]`);
+            if (correctButton) correctButton.classList.add('correct');
+            
+            let isAnswerCorrect = false;
+            const selectedButton = event.currentTarget;
+            if (selectedIndex === correctIndex) {
+                score++;
+                isAnswerCorrect = true;
+            } else {
+                selectedButton.classList.add('incorrect');
+            }
+            
+            scoreCounterEl.textContent = `✅ Puntos: ${score}`;
+            document.querySelectorAll('.option-button, .option-block-graph').forEach(btn => { btn.classList.add('disabled'); btn.onclick = null; });
+            progressBar.style.width = `${((currentProblemIndex + 1) / currentQuizProblems.length) * 100}%`;
+            
+            feedbackEl.className = isAnswerCorrect ? 'feedback-container correct' : 'feedback-container incorrect';
+            const feedbackTitle = isAnswerCorrect ? `<div id="feedback-title">${icons.check} Correcto</div>` : `<div id="feedback-title">${icons.x} Incorrecto</div>`;
+            feedbackEl.innerHTML = `${feedbackTitle}${problem.explanation}`;
+            
+            renderMath();
+            feedbackEl.style.display = 'block';
+            if (currentProblemIndex < currentQuizProblems.length - 1) { nextButton.textContent = 'Siguiente →'; } 
+            else { nextButton.textContent = 'Finalizar Sección'; }
+            nextButton.classList.add('visible');
+        }
+
+        nextButton.onclick = () => {
+            currentProblemIndex++;
+            if (currentProblemIndex < currentQuizProblems.length) {
+                renderProblem(currentProblemIndex);
+            } else {
+                endOfCategory();
+            }
+        };
+        
+        function endOfCategory() {
+            completedCategories[currentCategory.id] = {
+                score: score,
+                total: currentQuizProblems.length
+            };
+            localStorage.setItem('completedQuizCategories', JSON.stringify(completedCategories));
+            
+            quizContainerEl.classList.add('hidden');
+            finalScreenEl.classList.remove('hidden');
+
+            const percentage = currentQuizProblems.length > 0 ? Math.round((score / currentQuizProblems.length) * 100) : 100;
+            document.getElementById('final-title').textContent = `Sección Completada: ${currentCategory.title}`;
+            document.getElementById('final-message').textContent = currentQuizProblems.length > 0 ? `¡Gran trabajo! Has completado esta sección.` : `¡Concepto explorado! Ahora puedes continuar con la siguiente sección.`;
+            document.getElementById('final-score').textContent = currentQuizProblems.length > 0 ? `${score} / ${currentQuizProblems.length}` : '✔';
+            const finalPercentageEl = document.getElementById('final-percentage');
+            if (currentQuizProblems.length > 0) {
+                finalPercentageEl.textContent = `(${percentage}%)`;
+                finalPercentageEl.style.color = percentage >= 60 ? 'var(--success-color)' : 'var(--danger-color)';
+            } else {
+                finalPercentageEl.textContent = '';
+            }
+            backToMenuBtn.textContent = 'Volver al Menú';
+            backToMenuBtn.onclick = () => {
+                finalScreenEl.classList.add('hidden');
+                renderCategoryScreen();
+            };
+        }
+        
+        showFinalResultsBtn.onclick = () => {
+            categorySelectionScreen.classList.add('hidden');
+            quizWrapperEl.classList.remove('hidden');
+
+            summaryContainerEl.classList.add('hidden');
+            quizContainerEl.classList.add('hidden');
+            finalScreenEl.classList.remove('hidden');
+
+            let totalScore = 0;
+            let totalProblems = 0;
+            Object.values(completedCategories).forEach(cat => {
+                totalScore += cat.score;
+                if (cat.total > 0) {
+                    totalProblems += cat.total;
+                }
+            });
+
+            const percentage = totalProblems > 0 ? Math.round((totalScore / totalProblems) * 100) : 0;
+            document.getElementById('final-title').textContent = '¡Resumen Final del Desafío!';
+            document.getElementById('final-message').textContent = '¡Felicidades! Has completado todos los temas. Este es tu rendimiento general.';
+            document.getElementById('final-score').textContent = `${totalScore} / ${totalProblems}`;
+            const finalPercentageEl = document.getElementById('final-percentage');
+            finalPercentageEl.textContent = `(${percentage}%)`;
+            finalPercentageEl.style.color = percentage >= 60 ? 'var(--success-color)' : 'var(--danger-color)';
+            
+            backToMenuBtn.textContent = 'Reiniciar Desafío';
+            backToMenuBtn.onclick = () => {
+                localStorage.removeItem('completedQuizCategories');
+                window.location.reload();
+            };
+        };
+        
+        renderCategoryScreen();
+        renderMath();
+    });
+    </script>
+</body>
+</html>
+  
